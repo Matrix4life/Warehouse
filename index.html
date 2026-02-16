@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warehouse Delivery Request System</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Space Mono', 'Courier New', monospace;
+    }
+    * {
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // Icon Components
+    const Package = ({ size = 24, color = "currentColor" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+      </svg>
+    );
+
+    const MapPin = ({ size = 24, color = "currentColor" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+        <circle cx="12" cy="10" r="3"></circle>
+      </svg>
+    );
+
+    const Clock = ({ size = 24, color = "currentColor" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+    );
+
+    const Calendar = ({ size = 24, color = "currentColor" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+    );
+
+    const MessageSquare = ({ size = 24, color = "currentColor" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+    );
+
+    const AlertCircle = ({ size = 24, color = "currentColor" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+    );
+
+    const Truck = ({ size = 24, color = "currentColor" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="1" y="3" width="15" height="13"></rect>
+        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+      </svg>
+    );
+
+    const CheckCircle = ({ size = 24, color = "currentColor" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+    );
+
+    const XCircle = ({ size = 24, color = "currentColor" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="15" y1="9" x2="9" y2="15"></line>
+        <line x1="9" y1="9" x2="15" y2="15"></line>
+      </svg>
+    );
+
+    const Edit2 = ({ size = 24, color = "currentColor" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+      </svg>
+    );
+
+    const Save = ({ size = 24, color = "currentColor" }) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+        <polyline points="7 3 7 8 15 8"></polyline>
+      </svg>
+    );
+
+    function WarehouseDeliveryApp() {
+      const [currentScreen, setCurrentScreen] = useState('login');
+      const [userName, setUserName] = useState('');
+      const [userRole, setUserRole] = useState(''); // 'room' or 'warehouse'
+      const [tempName, setTempName] = useState('');
+      const [tempRole, setTempRole] = useState('');
+      const [requests, setRequests] = useState([]);
+      const [formData, setFormData] = useState({
+        item: '',
+        room: '',
+        qty: 0,
+        adjQty: 0,
+        delivered: false,
+        reqTime: '',
+        delTime: '',
+        priority: false,
+        comments: ''
+      });
+
+      const [roomDropdownOpen, setRoomDropdownOpen] = useState(false);
+      const [roomSearch, setRoomSearch] = useState('');
+      const [errors, setErrors] = useState({});
+      const [editingId, setEditingId] = useState(null);
+      const [editQty, setEditQty] = useState(0);
+      const [loading, setLoading] = useState(true);
+      const [notificationsEnabled, setNotificationsEnabled] = useState(false);
+      const [lastRequestCount, setLastRequestCount] = useState(0);
+      const dropdownRef = useRef(null);
+
+      const rooms = ['Bistro', 'Salad', 'Film', 'Labels', 'Boxes'];
+
+      // Load requests from cloud storage on mount
+      useEffect(() => {
+        loadRequests();
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('en-US', { 
+          hour: '2-digit', 
+          minute: '2-digit', 
+          second: '2-digit',
+          hour12: true 
+        });
+        setFormData(prev => ({ ...prev, reqTime: timeString }));
+        
+        // Request notification permission
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().then(permission => {
+            setNotificationsEnabled(permission === 'granted');
+          });
+        } else if ('Notification' in window && Notification.permission === 'granted') {
+          setNotificationsEnabled(true);
+        }
+      }, []);
+
+      // Auto-refresh requests every 5 seconds and check for notifications
+      useEffect(() => {
+        const interval = setInterval(() => {
+          loadRequests();
+        }, 5000);
+        return () => clearInterval(interval);
+      }, []);
+
+      // Monitor for new requests and send notifications
+      useEffect(() => {
+        if (requests.length > lastRequestCount && lastRequestCount > 0 && notificationsEnabled) {
+          const newRequests = requests.slice(lastRequestCount);
+          newRequests.forEach(req => {
+            if (req.status === 'pending') {
+              if (userRole === 'warehouse') {
+                showNotification(
+                  '🔔 New Delivery Request',
+                  `${req.submittedBy} needs ${req.qty} ${req.item} in ${req.room}${req.priority ? ' (HIGH PRIORITY)' : ''}`
+                );
+              }
+            }
+          });
+        }
+        setLastRequestCount(requests.length);
+      }, [requests, notificationsEnabled, userRole]);
+
+      const showNotification = (title, body) => {
+        if (notificationsEnabled && 'Notification' in window) {
+          new Notification(title, {
+            body: body,
+            icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="75" font-size="75">📦</text></svg>',
+            badge: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="75" font-size="75">📦</text></svg>'
+          });
+        }
+      };
+
+      const loadRequests = async () => {
+        try {
+          if (window.storage) {
+            const result = await window.storage.get('warehouse-requests', true);
+            if (result && result.value) {
+              const loadedRequests = JSON.parse(result.value);
+              setRequests(loadedRequests);
+            }
+          } else {
+            // Fallback to localStorage for testing
+            const stored = localStorage.getItem('warehouse-requests');
+            if (stored) {
+              setRequests(JSON.parse(stored));
+            }
+          }
+        } catch (error) {
+          console.log('Loading from memory');
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      const saveRequests = async (updatedRequests) => {
+        try {
+          if (window.storage) {
+            await window.storage.set('warehouse-requests', JSON.stringify(updatedRequests), true);
+          } else {
+            // Fallback to localStorage
+            localStorage.setItem('warehouse-requests', JSON.stringify(updatedRequests));
+          }
+          setRequests(updatedRequests);
+        } catch (error) {
+          console.error('Error saving:', error);
+          setRequests(updatedRequests);
+        }
+      };
+
+      useEffect(() => {
+        function handleClickOutside(event) {
+          if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+            setRoomDropdownOpen(false);
+          }
+        }
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+      }, []);
+
+      const filteredRooms = rooms.filter(room => 
+        room.toLowerCase().includes(roomSearch.toLowerCase())
+      );
+
+      const validateForm = () => {
+        const newErrors = {};
+        if (!formData.item.trim()) newErrors.item = 'Item is required';
+        if (!formData.room) newErrors.room = 'Room is required';
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+      };
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (validateForm()) {
+          const now = new Date();
+          const newRequest = {
+            id: Date.now(),
+            ...formData,
+            status: 'pending',
+            submittedAt: now.toISOString(),
+            submittedBy: userName,
+            submittedByRole: userRole,
+            completedAt: null,
+            completedBy: null
+          };
+          await saveRequests([...requests, newRequest]);
+          
+          setFormData({
+            item: '',
+            room: '',
+            qty: 0,
+            adjQty: 0,
+            delivered: false,
+            reqTime: now.toLocaleTimeString('en-US', { 
+              hour: '2-digit', 
+              minute: '2-digit', 
+              second: '2-digit',
+              hour12: true 
+            }),
+            delTime: '',
+            priority: false,
+            comments: ''
+          });
+          
+          setTimeout(() => setCurrentScreen('picklist'), 500);
+        }
+      };
+
+      const handleAdjustQty = async (id, newQty) => {
+        const updated = requests.map(req => 
+          req.id === id ? { ...req, adjQty: newQty } : req
+        );
+        await saveRequests(updated);
+        setEditingId(null);
+      };
+
+      const handleCompleteRequest = async (id) => {
+        const request = requests.find(r => r.id === id);
+        const updated = requests.map(req => 
+          req.id === id ? { 
+            ...req, 
+            status: 'completed', 
+            delivered: true,
+            completedAt: new Date().toISOString(),
+            completedBy: userName
+          } : req
+        );
+        await saveRequests(updated);
+        
+        // Notify the requester
+        if (request && notificationsEnabled) {
+          showNotification(
+            '✅ Request Completed',
+            `${request.item} delivered to ${request.room} by ${userName}`
+          );
+        }
+      };
+
+      const handleCancelRequest = async (id) => {
+        const updated = requests.map(req => 
+          req.id === id ? { ...req, status: 'cancelled' } : req
+        );
+        await saveRequests(updated);
+      };
+
+      const requestsByRoom = requests.reduce((acc, req) => {
+        if (req.status !== 'cancelled') {
+          if (!acc[req.room]) acc[req.room] = [];
+          acc[req.room].push(req);
+        }
+        return acc;
+      }, {});
+
+      const sortedRooms = Object.keys(requestsByRoom).sort();
+      const pendingCount = requests.filter(r => r.status === 'pending').length;
+      const completedCount = requests.filter(r => r.status === 'completed').length;
+
+      // Show loading state
+      if (loading) {
+        return (
+          <div style={{
+            minHeight: '100vh',
+            background: 'linear-gradient(135deg, #0a0e1a 0%, #1a1f2e 100%)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'column',
+            gap: '1rem'
+          }}>
+            <div style={{
+              width: '60px',
+              height: '60px',
+              border: '4px solid #334155',
+              borderTop: '4px solid #00ff88',
+              borderRadius: '50%',
+              animation: 'spin 1s linear infinite'
+            }} />
+            <p style={{ color: '#00ff88', fontSize: '1rem', fontWeight: 600, letterSpacing: '0.1em' }}>
+              LOADING WAREHOUSE SYSTEM...
+            </p>
+            <style>{`
+              @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+              }
+            `}</style>
+          </div>
+        );
+      }
+
+      // Login Screen
+      if (currentScreen === 'login') {
+        return (
+          <div style={{
+            minHeight: '100vh',
+            background: 'linear-gradient(135deg, #0a0e1a 0%, #1a1f2e 100%)',
+            padding: '2rem',
+            position: 'relative',
+            overflow: 'hidden',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}>
+            <div style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundImage: `
+                repeating-linear-gradient(0deg, rgba(0, 255, 136, 0.03) 0px, transparent 1px, transparent 2px, rgba(0, 255, 136, 0.03) 3px),
+                repeating-linear-gradient(90deg, rgba(0, 255, 136, 0.03) 0px, transparent 1px, transparent 2px, rgba(0, 255, 136, 0.03) 3px)
+              `,
+              backgroundSize: '40px 40px',
+              opacity: 0.4,
+              pointerEvents: 'none'
+            }} />
+
+            <div style={{
+              maxWidth: '500px',
+              width: '100%',
+              background: 'rgba(15, 23, 42, 0.8)',
+              backdropFilter: 'blur(10px)',
+              border: '1px solid rgba(0, 255, 136, 0.2)',
+              borderRadius: '12px',
+              padding: '3rem',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
+              position: 'relative',
+              zIndex: 1
+            }}>
+              <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+                <div style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '1rem',
+                  marginBottom: '1rem',
+                  padding: '0.75rem 1.5rem',
+                  background: 'rgba(0, 255, 136, 0.1)',
+                  border: '2px solid #00ff88',
+                  borderRadius: '8px',
+                  boxShadow: '0 0 20px rgba(0, 255, 136, 0.3)'
+                }}>
+                  <Package size={32} color="#00ff88" />
+                  <h1 style={{
+                    margin: 0,
+                    fontSize: '1.75rem',
+                    fontWeight: 700,
+                    color: '#00ff88',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.1em',
+                    textShadow: '0 0 10px rgba(0, 255, 136, 0.5)'
+                  }}>
+                    Warehouse System
+                  </h1>
+                </div>
+                <p style={{
+                  color: '#8b9dc3',
+                  fontSize: '0.9rem',
+                  margin: 0,
+                  letterSpacing: '0.05em'
+                }}>
+                  Sign in to continue
+                </p>
+              </div>
+
+              <div style={{ marginBottom: '1.5rem' }}>
+                <label style={{
+                  display: 'block',
+                  color: '#e2e8f0',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  marginBottom: '0.5rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em'
+                }}>
+                  Your Name <span style={{ color: '#00ff88' }}>*</span>
+                </label>
+                <input
+                  type="text"
+                  value={tempName}
+                  onChange={(e) => setTempName(e.target.value)}
+                  placeholder="Enter your name"
+                  style={{
+                    width: '100%',
+                    padding: '0.875rem',
+                    background: '#1e293b',
+                    border: '2px solid #334155',
+                    borderRadius: '6px',
+                    color: '#e2e8f0',
+                    fontSize: '1rem',
+                    outline: 'none',
+                    transition: 'all 0.3s ease'
+                  }}
+                  onFocus={(e) => e.target.style.borderColor = '#00ff88'}
+                  onBlur={(e) => e.target.style.borderColor = '#334155'}
+                />
+              </div>
+
+              <div style={{ marginBottom: '2rem' }}>
+                <label style={{
+                  display: 'block',
+                  color: '#e2e8f0',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  marginBottom: '0.5rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em'
+                }}>
+                  Your Role <span style={{ color: '#00ff88' }}>*</span>
+                </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                  <button
+                    type="button"
+                    onClick={() => setTempRole('room')}
+                    style={{
+                      padding: '1rem',
+                      background: tempRole === 'room' 
+                        ? 'linear-gradient(135deg, #00ff88 0%, #00cc6f 100%)'
+                        : '#1e293b',
+                      border: tempRole === 'room'
+                        ? '2px solid #00ff88'
+                        : '2px solid #334155',
+                      borderRadius: '6px',
+                      color: tempRole === 'room' ? '#0a0e1a' : '#e2e8f0',
+                      fontSize: '0.9rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      transition: 'all 0.3s ease',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.05em',
+                      boxShadow: tempRole === 'room'
+                        ? '0 4px 12px rgba(0, 255, 136, 0.3)'
+                        : 'none'
+                    }}
+                  >
+                    🍽️ Room Staff
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTempRole('warehouse')}
+                    style={{
+                      padding: '1rem',
+                      background: tempRole === 'warehouse' 
+                        ? 'linear-gradient(135deg, #00ff88 0%, #00cc6f 100%)'
+                        : '#1e293b',
+                      border: tempRole === 'warehouse'
+                        ? '2px solid #00ff88'
+                        : '2px solid #334155',
+                      borderRadius: '6px',
+                      color: tempRole === 'warehouse' ? '#0a0e1a' : '#e2e8f0',
+                      fontSize: '0.9rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      transition: 'all 0.3s ease',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.05em',
+                      boxShadow: tempRole === 'warehouse'
+                        ? '0 4px 12px rgba(0, 255, 136, 0.3)'
+                        : 'none'
+                    }}
+                  >
+                    📦 Warehouse
+                  </button>
+                </div>
+              </div>
+
+              <button
+                onClick={() => {
+                  if (tempName.trim() && tempRole) {
+                    setUserName(tempName.trim());
+                    setUserRole(tempRole);
+                    setCurrentScreen(tempRole === 'room' ? 'form' : 'picklist');
+                  } else {
+                    alert('Please enter your name and select your role');
+                  }
+                }}
+                style={{
+                  width: '100%',
+                  padding: '1.125rem',
+                  background: 'linear-gradient(135deg, #00ff88 0%, #00cc6f 100%)',
+                  border: 'none',
+                  borderRadius: '8px',
+                  color: '#0a0e1a',
+                  fontSize: '1.1rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.1em',
+                  boxShadow: '0 4px 16px rgba(0, 255, 136, 0.4)'
+                }}
+              >
+                Sign In
+              </button>
+
+              {notificationsEnabled && (
+                <div style={{
+                  marginTop: '1.5rem',
+                  padding: '0.75rem',
+                  background: 'rgba(0, 255, 136, 0.1)',
+                  border: '1px solid rgba(0, 255, 136, 0.2)',
+                  borderRadius: '6px',
+                  color: '#00ff88',
+                  fontSize: '0.75rem',
+                  textAlign: 'center',
+                  letterSpacing: '0.05em'
+                }}>
+                  🔔 Notifications Enabled
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      const headerStyle = {
+        padding: '1rem',
+        textAlign: 'left',
+        color: '#8b9dc3',
+        fontSize: '0.75rem',
+        fontWeight: 700,
+        textTransform: 'uppercase',
+        letterSpacing: '0.05em',
+        borderBottom: '2px solid #334155'
+      };
+
+      const cellStyle = {
+        padding: '1rem',
+        color: '#e2e8f0',
+        fontSize: '0.9rem'
+      };
+
+      if (currentScreen === 'picklist') {
+        return (
+          <div style={{
+            minHeight: '100vh',
+            background: 'linear-gradient(135deg, #0a0e1a 0%, #1a1f2e 100%)',
+            padding: '2rem',
+            position: 'relative',
+            overflow: 'hidden'
+          }}>
+            <div style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundImage: `
+                repeating-linear-gradient(0deg, rgba(0, 255, 136, 0.03) 0px, transparent 1px, transparent 2px, rgba(0, 255, 136, 0.03) 3px),
+                repeating-linear-gradient(90deg, rgba(0, 255, 136, 0.03) 0px, transparent 1px, transparent 2px, rgba(0, 255, 136, 0.03) 3px)
+              `,
+              backgroundSize: '40px 40px',
+              opacity: 0.4,
+              pointerEvents: 'none'
+            }} />
+
+            <div style={{ maxWidth: '1400px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
+              <div style={{
+                marginBottom: '2rem',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: '1rem'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                  <div style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '1rem',
+                    padding: '0.75rem 1.5rem',
+                    background: 'rgba(0, 255, 136, 0.1)',
+                    border: '2px solid #00ff88',
+                    borderRadius: '8px',
+                    boxShadow: '0 0 20px rgba(0, 255, 136, 0.3)'
+                  }}>
+                    <Truck size={32} color="#00ff88" />
+                    <div>
+                      <h1 style={{
+                        margin: 0,
+                        fontSize: '1.75rem',
+                        fontWeight: 700,
+                        color: '#00ff88',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.1em',
+                        textShadow: '0 0 10px rgba(0, 255, 136, 0.5)'
+                      }}>
+                        Pick List
+                      </h1>
+                      <p style={{
+                        margin: 0,
+                        fontSize: '0.75rem',
+                        color: '#8b9dc3',
+                        letterSpacing: '0.05em'
+                      }}>
+                        👤 {userName} ({userRole === 'warehouse' ? '📦 Warehouse' : '🍽️ Room Staff'})
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                  <div style={{
+                    display: 'flex',
+                    gap: '1rem',
+                    padding: '0.75rem 1rem',
+                    background: 'rgba(15, 23, 42, 0.8)',
+                    border: '1px solid rgba(0, 255, 136, 0.2)',
+                    borderRadius: '8px'
+                  }}>
+                    <div style={{ textAlign: 'center' }}>
+                      <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#fbbf24' }}>{pendingCount}</div>
+                      <div style={{ fontSize: '0.7rem', color: '#8b9dc3', textTransform: 'uppercase' }}>Pending</div>
+                    </div>
+                    <div style={{ width: '1px', background: '#334155' }} />
+                    <div style={{ textAlign: 'center' }}>
+                      <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#00ff88' }}>{completedCount}</div>
+                      <div style={{ fontSize: '0.7rem', color: '#8b9dc3', textTransform: 'uppercase' }}>Completed</div>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => setCurrentScreen('form')}
+                    style={{
+                      padding: '0.75rem 1.5rem',
+                      background: 'linear-gradient(135deg, #00ff88 0%, #00cc6f 100%)',
+                      border: 'none',
+                      borderRadius: '8px',
+                      color: '#0a0e1a',
+                      fontSize: '0.9rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.05em',
+                      boxShadow: '0 4px 12px rgba(0, 255, 136, 0.3)',
+                      transition: 'all 0.3s ease'
+                    }}
+                  >
+                    + New Request
+                  </button>
+
+                  <button
+                    onClick={async () => {
+                      if (confirm('Clear all completed requests? This cannot be undone.')) {
+                        const activeRequests = requests.filter(r => r.status === 'pending');
+                        await saveRequests(activeRequests);
+                      }
+                    }}
+                    style={{
+                      padding: '0.75rem 1.5rem',
+                      background: 'transparent',
+                      border: '1px solid #ff4444',
+                      borderRadius: '8px',
+                      color: '#ff4444',
+                      fontSize: '0.9rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.05em',
+                      transition: 'all 0.3s ease'
+                    }}
+                  >
+                    Clear Completed
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setCurrentScreen('login');
+                      setUserName('');
+                      setUserRole('');
+                      setTempName('');
+                      setTempRole('');
+                    }}
+                    style={{
+                      padding: '0.75rem 1.5rem',
+                      background: 'transparent',
+                      border: '1px solid #64748b',
+                      borderRadius: '8px',
+                      color: '#64748b',
+                      fontSize: '0.9rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.05em',
+                      transition: 'all 0.3s ease'
+                    }}
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+
+              {/* Auto-refresh indicator */}
+              <div style={{
+                marginBottom: '1rem',
+                padding: '0.5rem 1rem',
+                background: 'rgba(0, 255, 136, 0.1)',
+                border: '1px solid rgba(0, 255, 136, 0.2)',
+                borderRadius: '6px',
+                color: '#00ff88',
+                fontSize: '0.75rem',
+                textAlign: 'center',
+                letterSpacing: '0.05em'
+              }}>
+                🔄 AUTO-REFRESHING EVERY 5 SECONDS • ALL USERS SHARE THE SAME DATA
+              </div>
+
+              {sortedRooms.length === 0 ? (
+                <div style={{
+                  padding: '4rem 2rem',
+                  textAlign: 'center',
+                  background: 'rgba(15, 23, 42, 0.8)',
+                  border: '1px solid rgba(0, 255, 136, 0.2)',
+                  borderRadius: '12px'
+                }}>
+                  <Package size={64} color="#334155" />
+                  <h3 style={{ color: '#64748b', fontSize: '1.2rem', margin: '1rem 0 0 0' }}>No requests yet</h3>
+                  <p style={{ color: '#475569', fontSize: '0.9rem', marginTop: '0.5rem' }}>
+                    Submit your first delivery request to get started
+                  </p>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                  {sortedRooms.map((room) => (
+                    <div
+                      key={room}
+                      style={{
+                        background: 'rgba(15, 23, 42, 0.8)',
+                        backdropFilter: 'blur(10px)',
+                        border: '1px solid rgba(0, 255, 136, 0.2)',
+                        borderRadius: '12px',
+                        overflow: 'hidden'
+                      }}
+                    >
+                      <div style={{
+                        padding: '1rem 1.5rem',
+                        background: 'linear-gradient(135deg, rgba(0, 255, 136, 0.15) 0%, rgba(0, 255, 136, 0.05) 100%)',
+                        borderBottom: '2px solid #00ff88',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.75rem'
+                      }}>
+                        <MapPin size={24} color="#00ff88" />
+                        <h2 style={{
+                          margin: 0,
+                          fontSize: '1.3rem',
+                          fontWeight: 700,
+                          color: '#00ff88',
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.1em'
+                        }}>
+                          {room}
+                        </h2>
+                        <span style={{
+                          marginLeft: 'auto',
+                          padding: '0.25rem 0.75rem',
+                          background: '#1e293b',
+                          borderRadius: '20px',
+                          fontSize: '0.85rem',
+                          color: '#00ff88',
+                          fontWeight: 600
+                        }}>
+                          {requestsByRoom[room].filter(r => r.status === 'pending').length} pending
+                        </span>
+                      </div>
+
+                      <div style={{ overflowX: 'auto' }}>
+                        <table style={{
+                          width: '100%',
+                          borderCollapse: 'collapse'
+                        }}>
+                          <thead>
+                            <tr style={{ background: 'rgba(0, 255, 136, 0.05)' }}>
+                              <th style={headerStyle}>Item</th>
+                              <th style={headerStyle}>Requested By</th>
+                              <th style={headerStyle}>Req QTY</th>
+                              <th style={headerStyle}>Adj QTY</th>
+                              <th style={headerStyle}>Priority</th>
+                              <th style={headerStyle}>Time</th>
+                              <th style={headerStyle}>Comments</th>
+                              <th style={headerStyle}>Status</th>
+                              <th style={headerStyle}>Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {requestsByRoom[room].map((req, index) => (
+                              <tr
+                                key={req.id}
+                                style={{
+                                  borderBottom: index < requestsByRoom[room].length - 1 ? '1px solid #334155' : 'none',
+                                  background: req.status === 'completed' ? 'rgba(0, 255, 136, 0.05)' : 'transparent',
+                                  opacity: req.status === 'completed' ? 0.7 : 1
+                                }}
+                              >
+                                <td style={cellStyle}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                    <Package size={16} color="#00ff88" />
+                                    <span style={{ fontWeight: 600 }}>{req.item}</span>
+                                  </div>
+                                </td>
+                                <td style={cellStyle}>
+                                  <div>
+                                    <div style={{ fontWeight: 600, color: '#00ff88', fontSize: '0.85rem' }}>
+                                      {req.submittedBy || 'Unknown'}
+                                    </div>
+                                    <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '0.15rem' }}>
+                                      {new Date(req.submittedAt).toLocaleString('en-US', {
+                                        month: 'short',
+                                        day: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                      })}
+                                    </div>
+                                  </div>
+                                </td>
+                                <td style={cellStyle}>
+                                  <span style={{
+                                    padding: '0.25rem 0.75rem',
+                                    background: '#1e293b',
+                                    borderRadius: '6px',
+                                    fontWeight: 700,
+                                    color: '#00ff88'
+                                  }}>
+                                    {req.qty}
+                                  </span>
+                                </td>
+                                <td style={cellStyle}>
+                                  {editingId === req.id ? (
+                                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                                      <input
+                                        type="number"
+                                        value={editQty}
+                                        onChange={(e) => setEditQty(parseInt(e.target.value) || 0)}
+                                        style={{
+                                          width: '80px',
+                                          padding: '0.4rem',
+                                          background: '#1e293b',
+                                          border: '2px solid #00ff88',
+                                          borderRadius: '4px',
+                                          color: '#e2e8f0',
+                                          fontSize: '0.9rem'
+                                        }}
+                                        autoFocus
+                                      />
+                                      <button
+                                        onClick={() => handleAdjustQty(req.id, editQty)}
+                                        style={{
+                                          padding: '0.4rem 0.6rem',
+                                          background: '#00ff88',
+                                          border: 'none',
+                                          borderRadius: '4px',
+                                          cursor: 'pointer',
+                                          display: 'flex',
+                                          alignItems: 'center'
+                                        }}
+                                      >
+                                        <Save size={16} color="#0a0e1a" />
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                                      <span style={{
+                                        padding: '0.25rem 0.75rem',
+                                        background: req.adjQty > 0 ? '#fbbf24' : '#334155',
+                                        borderRadius: '6px',
+                                        fontWeight: 700,
+                                        color: req.adjQty > 0 ? '#0a0e1a' : '#64748b'
+                                      }}>
+                                        {req.adjQty || '-'}
+                                      </span>
+                                      {req.status === 'pending' && (
+                                        <button
+                                          onClick={() => {
+                                            setEditingId(req.id);
+                                            setEditQty(req.adjQty || req.qty);
+                                          }}
+                                          style={{
+                                            padding: '0.25rem',
+                                            background: 'transparent',
+                                            border: '1px solid #334155',
+                                            borderRadius: '4px',
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            transition: 'all 0.2s ease'
+                                          }}
+                                        >
+                                          <Edit2 size={14} color="#64748b" />
+                                        </button>
+                                      )}
+                                    </div>
+                                  )}
+                                </td>
+                                <td style={cellStyle}>
+                                  {req.priority ? (
+                                    <span style={{
+                                      padding: '0.25rem 0.75rem',
+                                      background: '#ff4444',
+                                      borderRadius: '6px',
+                                      fontSize: '0.75rem',
+                                      fontWeight: 700,
+                                      color: '#fff',
+                                      textTransform: 'uppercase'
+                                    }}>
+                                      High
+                                    </span>
+                                  ) : (
+                                    <span style={{ color: '#64748b', fontSize: '0.85rem' }}>Normal</span>
+                                  )}
+                                </td>
+                                <td style={cellStyle}>
+                                  <div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+                                      <Clock size={14} color="#64748b" />
+                                      <span style={{ fontSize: '0.75rem', color: '#8b9dc3' }}>
+                                        {req.reqTime}
+                                      </span>
+                                    </div>
+                                    {req.status === 'completed' && req.completedAt && (
+                                      <div style={{ fontSize: '0.7rem', color: '#00ff88', marginLeft: '1.25rem' }}>
+                                        ✓ {new Date(req.completedAt).toLocaleString('en-US', {
+                                          month: 'short',
+                                          day: 'numeric',
+                                          hour: '2-digit',
+                                          minute: '2-digit'
+                                        })}
+                                        {req.completedBy && ` by ${req.completedBy}`}
+                                      </div>
+                                    )}
+                                  </div>
+                                </td>
+                                <td style={cellStyle}>
+                                  {req.comments ? (
+                                    <span style={{
+                                      fontSize: '0.85rem',
+                                      color: '#8b9dc3',
+                                      maxWidth: '200px',
+                                      display: 'block',
+                                      overflow: 'hidden',
+                                      textOverflow: 'ellipsis',
+                                      whiteSpace: 'nowrap'
+                                    }} title={req.comments}>
+                                      {req.comments}
+                                    </span>
+                                  ) : (
+                                    <span style={{ color: '#475569', fontSize: '0.85rem' }}>-</span>
+                                  )}
+                                </td>
+                                <td style={cellStyle}>
+                                  {req.status === 'completed' ? (
+                                    <span style={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: '0.5rem',
+                                      color: '#00ff88',
+                                      fontWeight: 600,
+                                      fontSize: '0.85rem'
+                                    }}>
+                                      <CheckCircle size={16} /> Completed
+                                    </span>
+                                  ) : (
+                                    <span style={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: '0.5rem',
+                                      color: '#fbbf24',
+                                      fontWeight: 600,
+                                      fontSize: '0.85rem'
+                                    }}>
+                                      <Clock size={16} /> Pending
+                                    </span>
+                                  )}
+                                </td>
+                                <td style={cellStyle}>
+                                  {req.status === 'pending' && (
+                                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                      <button
+                                        onClick={() => handleCompleteRequest(req.id)}
+                                        style={{
+                                          padding: '0.5rem 0.75rem',
+                                          background: 'linear-gradient(135deg, #00ff88 0%, #00cc6f 100%)',
+                                          border: 'none',
+                                          borderRadius: '6px',
+                                          color: '#0a0e1a',
+                                          fontSize: '0.75rem',
+                                          fontWeight: 700,
+                                          cursor: 'pointer',
+                                          textTransform: 'uppercase',
+                                          transition: 'all 0.2s ease',
+                                          display: 'flex',
+                                          alignItems: 'center',
+                                          gap: '0.25rem'
+                                        }}
+                                      >
+                                        <CheckCircle size={14} /> Done
+                                      </button>
+                                      <button
+                                        onClick={() => handleCancelRequest(req.id)}
+                                        style={{
+                                          padding: '0.5rem',
+                                          background: 'transparent',
+                                          border: '1px solid #ff4444',
+                                          borderRadius: '6px',
+                                          cursor: 'pointer',
+                                          transition: 'all 0.2s ease',
+                                          display: 'flex',
+                                          alignItems: 'center'
+                                        }}
+                                      >
+                                        <XCircle size={14} color="#ff4444" />
+                                      </button>
+                                    </div>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      // Form Screen
+      return (
+        <div style={{
+          minHeight: '100vh',
+          background: 'linear-gradient(135deg, #0a0e1a 0%, #1a1f2e 100%)',
+          padding: '2rem',
+          position: 'relative',
+          overflow: 'hidden'
+        }}>
+          <div style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundImage: `
+              repeating-linear-gradient(0deg, rgba(0, 255, 136, 0.03) 0px, transparent 1px, transparent 2px, rgba(0, 255, 136, 0.03) 3px),
+              repeating-linear-gradient(90deg, rgba(0, 255, 136, 0.03) 0px, transparent 1px, transparent 2px, rgba(0, 255, 136, 0.03) 3px)
+            `,
+            backgroundSize: '40px 40px',
+            opacity: 0.4,
+            pointerEvents: 'none'
+          }} />
+
+          <div style={{
+            maxWidth: '700px',
+            margin: '0 auto',
+            position: 'relative',
+            zIndex: 1
+          }}>
+            <div style={{
+              marginBottom: '3rem',
+              textAlign: 'center'
+            }}>
+              <div style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '1rem',
+                marginBottom: '1rem',
+                padding: '0.75rem 1.5rem',
+                background: 'rgba(0, 255, 136, 0.1)',
+                border: '2px solid #00ff88',
+                borderRadius: '8px',
+                boxShadow: '0 0 20px rgba(0, 255, 136, 0.3)'
+              }}>
+                <Package size={32} color="#00ff88" />
+                <div>
+                  <h1 style={{
+                    margin: 0,
+                    fontSize: '1.75rem',
+                    fontWeight: 700,
+                    color: '#00ff88',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.1em',
+                    textShadow: '0 0 10px rgba(0, 255, 136, 0.5)'
+                  }}>
+                    Delivery Request
+                  </h1>
+                  <p style={{
+                    margin: 0,
+                    fontSize: '0.75rem',
+                    color: '#8b9dc3',
+                    letterSpacing: '0.05em',
+                    marginTop: '0.25rem'
+                  }}>
+                    👤 {userName}
+                  </p>
+                </div>
+              </div>
+              <p style={{
+                color: '#8b9dc3',
+                fontSize: '0.9rem',
+                margin: 0,
+                letterSpacing: '0.05em'
+              }}>
+                WAREHOUSE LOGISTICS SYSTEM v2.1
+              </p>
+              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
+                <button
+                  onClick={() => setCurrentScreen('picklist')}
+                  style={{
+                    padding: '0.5rem 1rem',
+                    background: 'transparent',
+                    border: '1px solid #00ff88',
+                    borderRadius: '6px',
+                    color: '#00ff88',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.5rem'
+                  }}
+                >
+                  <Truck size={16} /> View Pick List {pendingCount > 0 && `(${pendingCount} pending)`}
+                </button>
+                <button
+                  onClick={() => {
+                    setCurrentScreen('login');
+                    setUserName('');
+                    setUserRole('');
+                    setTempName('');
+                    setTempRole('');
+                  }}
+                  style={{
+                    padding: '0.5rem 1rem',
+                    background: 'transparent',
+                    border: '1px solid #64748b',
+                    borderRadius: '6px',
+                    color: '#64748b',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease'
+                  }}
+                >
+                  Sign Out
+                </button>
+              </div>
+            </div>
+
+            {/* Shared system notice */}
+            <div style={{
+              marginTop: '1rem',
+              padding: '0.75rem 1rem',
+              background: 'rgba(0, 255, 136, 0.1)',
+              border: '1px solid rgba(0, 255, 136, 0.2)',
+              borderRadius: '6px',
+              color: '#00ff88',
+              fontSize: '0.75rem',
+              textAlign: 'center',
+              letterSpacing: '0.05em'
+            }}>
+              ℹ️ YOUR REQUEST WILL BE VISIBLE TO WAREHOUSE STAFF IMMEDIATELY
+            </div>
+
+            <form onSubmit={handleSubmit} style={{
+              background: 'rgba(15, 23, 42, 0.8)',
+              backdropFilter: 'blur(10px)',
+              border: '1px solid rgba(0, 255, 136, 0.2)',
+              borderRadius: '12px',
+              padding: '2.5rem',
+              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
+            }}>
+              <div style={{ marginBottom: '1.5rem' }}>
+                <label style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  color: '#e2e8f0',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  marginBottom: '0.5rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em'
+                }}>
+                  <Package size={16} color="#00ff88" />
+                  Item <span style={{ color: '#00ff88' }}>*</span>
+                </label>
+                <input
+                  type="text"
+                  value={formData.item}
+                  onChange={(e) => setFormData({ ...formData, item: e.target.value })}
+                  style={{
+                    width: '100%',
+                    padding: '0.875rem',
+                    background: '#1e293b',
+                    border: `2px solid ${errors.item ? '#ff4444' : formData.item ? '#00ff88' : '#334155'}`,
+                    borderRadius: '6px',
+                    color: '#e2e8f0',
+                    fontSize: '1rem',
+                    outline: 'none',
+                    transition: 'all 0.3s ease',
+                    boxShadow: formData.item ? '0 0 0 3px rgba(0, 255, 136, 0.1)' : 'none'
+                  }}
+                />
+                {errors.item && (
+                  <p style={{ color: '#ff4444', fontSize: '0.75rem', marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                    <AlertCircle size={12} /> {errors.item}
+                  </p>
+                )}
+              </div>
+
+              <div style={{ marginBottom: '1.5rem', position: 'relative' }} ref={dropdownRef}>
+                <label style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  color: '#e2e8f0',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  marginBottom: '0.5rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em'
+                }}>
+                  <MapPin size={16} color="#00ff88" />
+                  Room <span style={{ color: '#00ff88' }}>*</span>
+                </label>
+                <div
+                  onClick={() => setRoomDropdownOpen(!roomDropdownOpen)}
+                  style={{
+                    width: '100%',
+                    padding: '0.875rem',
+                    background: '#1e293b',
+                    border: `2px solid ${errors.room ? '#ff4444' : formData.room ? '#00ff88' : '#334155'}`,
+                    borderRadius: '6px',
+                    color: formData.room ? '#e2e8f0' : '#64748b',
+                    fontSize: '1rem',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    transition: 'all 0.3s ease',
+                    boxShadow: formData.room ? '0 0 0 3px rgba(0, 255, 136, 0.1)' : 'none'
+                  }}
+                >
+                  <span>{formData.room || 'Select room...'}</span>
+                  <span style={{ 
+                    transform: roomDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                    transition: 'transform 0.3s ease',
+                    color: '#00ff88'
+                  }}>▼</span>
+                </div>
+                {errors.room && (
+                  <p style={{ color: '#ff4444', fontSize: '0.75rem', marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                    <AlertCircle size={12} /> {errors.room}
+                  </p>
+                )}
+                
+                {roomDropdownOpen && (
+                  <div style={{
+                    position: 'absolute',
+                    top: '100%',
+                    left: 0,
+                    right: 0,
+                    marginTop: '0.5rem',
+                    background: '#1e293b',
+                    border: '2px solid #00ff88',
+                    borderRadius: '6px',
+                    boxShadow: '0 8px 24px rgba(0, 255, 136, 0.2)',
+                    zIndex: 10,
+                    overflow: 'hidden'
+                  }}>
+                    <input
+                      type="text"
+                      placeholder="Search"
+                      value={roomSearch}
+                      onChange={(e) => setRoomSearch(e.target.value)}
+                      onClick={(e) => e.stopPropagation()}
+                      style={{
+                        width: '100%',
+                        padding: '0.75rem',
+                        background: '#0f172a',
+                        border: 'none',
+                        borderBottom: '1px solid #334155',
+                        color: '#e2e8f0',
+                        fontSize: '0.9rem',
+                        outline: 'none'
+                      }}
+                    />
+                    {filteredRooms.map((room, index) => (
+                      <div
+                        key={room}
+                        onClick={() => {
+                          setFormData({ ...formData, room });
+                          setRoomDropdownOpen(false);
+                          setRoomSearch('');
+                        }}
+                        style={{
+                          padding: '0.875rem',
+                          cursor: 'pointer',
+                          color: '#e2e8f0',
+                          transition: 'all 0.2s ease',
+                          borderBottom: index < filteredRooms.length - 1 ? '1px solid #334155' : 'none'
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = 'rgba(0, 255, 136, 0.1)';
+                          e.currentTarget.style.color = '#00ff88';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = 'transparent';
+                          e.currentTarget.style.color = '#e2e8f0';
+                        }}
+                      >
+                        {room}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
+                <div>
+                  <label style={{
+                    display: 'block',
+                    color: '#e2e8f0',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    marginBottom: '0.5rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em'
+                  }}>
+                    QTY <span style={{ color: '#00ff88' }}>*</span>
+                  </label>
+                  <input
+                    type="number"
+                    value={formData.qty}
+                    onChange={(e) => setFormData({ ...formData, qty: parseInt(e.target.value) || 0 })}
+                    style={{
+                      width: '100%',
+                      padding: '0.875rem',
+                      background: '#1e293b',
+                      border: '2px solid #334155',
+                      borderRadius: '6px',
+                      color: '#e2e8f0',
+                      fontSize: '1rem',
+                      outline: 'none',
+                      transition: 'all 0.3s ease'
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{
+                    display: 'block',
+                    color: '#e2e8f0',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    marginBottom: '0.5rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em'
+                  }}>
+                    ADJ QTY
+                  </label>
+                  <input
+                    type="number"
+                    value={formData.adjQty}
+                    onChange={(e) => setFormData({ ...formData, adjQty: parseInt(e.target.value) || 0 })}
+                    style={{
+                      width: '100%',
+                      padding: '0.875rem',
+                      background: '#1e293b',
+                      border: '2px solid #334155',
+                      borderRadius: '6px',
+                      color: '#e2e8f0',
+                      fontSize: '1rem',
+                      outline: 'none',
+                      transition: 'all 0.3s ease'
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '1.5rem' }}>
+                <label style={{
+                  display: 'block',
+                  color: '#e2e8f0',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  marginBottom: '0.5rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em'
+                }}>
+                  Delivered Y/N <span style={{ color: '#00ff88' }}>*</span>
+                </label>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  {['N', 'Y'].map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => setFormData({ ...formData, delivered: option === 'Y' })}
+                      style={{
+                        flex: 1,
+                        padding: '0.875rem',
+                        background: (option === 'Y' ? formData.delivered : !formData.delivered) 
+                          ? 'linear-gradient(135deg, #00ff88 0%, #00cc6f 100%)'
+                          : '#1e293b',
+                        border: (option === 'Y' ? formData.delivered : !formData.delivered)
+                          ? '2px solid #00ff88'
+                          : '2px solid #334155',
+                        borderRadius: '6px',
+                        color: (option === 'Y' ? formData.delivered : !formData.delivered) ? '#0a0e1a' : '#e2e8f0',
+                        fontSize: '1rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        transition: 'all 0.3s ease',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.1em',
+                        boxShadow: (option === 'Y' ? formData.delivered : !formData.delivered)
+                          ? '0 4px 12px rgba(0, 255, 136, 0.3)'
+                          : 'none'
+                      }}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
+                <div>
+                  <label style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    color: '#e2e8f0',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    marginBottom: '0.5rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em'
+                  }}>
+                    <Clock size={16} color="#00ff88" />
+                    Req Time <span style={{ color: '#00ff88' }}>*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.reqTime}
+                    readOnly
+                    style={{
+                      width: '100%',
+                      padding: '0.875rem',
+                      background: '#0f172a',
+                      border: '2px solid #334155',
+                      borderRadius: '6px',
+                      color: '#00ff88',
+                      fontSize: '1rem',
+                      fontWeight: 600
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    color: '#e2e8f0',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    marginBottom: '0.5rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em'
+                  }}>
+                    <Calendar size={16} color="#00ff88" />
+                    Del Time
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={formData.delTime}
+                    onChange={(e) => setFormData({ ...formData, delTime: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '0.875rem',
+                      background: '#1e293b',
+                      border: '2px solid #334155',
+                      borderRadius: '6px',
+                      color: '#e2e8f0',
+                      fontSize: '1rem',
+                      outline: 'none',
+                      transition: 'all 0.3s ease'
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '1.5rem' }}>
+                <label style={{
+                  display: 'block',
+                  color: '#e2e8f0',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  marginBottom: '0.5rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em'
+                }}>
+                  Priority <span style={{ color: '#00ff88' }}>*</span>
+                </label>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  {['N', 'Y'].map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => setFormData({ ...formData, priority: option === 'Y' })}
+                      style={{
+                        flex: 1,
+                        padding: '0.875rem',
+                        background: (option === 'Y' ? formData.priority : !formData.priority)
+                          ? 'linear-gradient(135deg, #ff4444 0%, #cc0000 100%)'
+                          : '#1e293b',
+                        border: (option === 'Y' ? formData.priority : !formData.priority)
+                          ? '2px solid #ff4444'
+                          : '2px solid #334155',
+                        borderRadius: '6px',
+                        color: (option === 'Y' ? formData.priority : !formData.priority) ? '#fff' : '#e2e8f0',
+                        fontSize: '1rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        transition: 'all 0.3s ease',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.1em',
+                        boxShadow: (option === 'Y' ? formData.priority : !formData.priority)
+                          ? '0 4px 12px rgba(255, 68, 68, 0.3)'
+                          : 'none'
+                      }}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '2rem' }}>
+                <label style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  color: '#e2e8f0',
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  marginBottom: '0.5rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em'
+                }}>
+                  <MessageSquare size={16} color="#00ff88" />
+                  Comments
+                </label>
+                <textarea
+                  value={formData.comments}
+                  onChange={(e) => setFormData({ ...formData, comments: e.target.value })}
+                  rows={4}
+                  style={{
+                    width: '100%',
+                    padding: '0.875rem',
+                    background: '#1e293b',
+                    border: '2px solid #334155',
+                    borderRadius: '6px',
+                    color: '#e2e8f0',
+                    fontSize: '1rem',
+                    outline: 'none',
+                    transition: 'all 0.3s ease',
+                    resize: 'vertical',
+                    fontFamily: 'inherit'
+                  }}
+                  placeholder="Additional notes or instructions..."
+                />
+              </div>
+
+              <button
+                type="submit"
+                style={{
+                  width: '100%',
+                  padding: '1.125rem',
+                  background: 'linear-gradient(135deg, #00ff88 0%, #00cc6f 100%)',
+                  border: 'none',
+                  borderRadius: '8px',
+                  color: '#0a0e1a',
+                  fontSize: '1.1rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.1em',
+                  boxShadow: '0 4px 16px rgba(0, 255, 136, 0.4)'
+                }}
+              >
+                Submit Request
+              </button>
+            </form>
+
+            <div style={{
+              marginTop: '2rem',
+              textAlign: 'center',
+              color: '#64748b',
+              fontSize: '0.75rem',
+              letterSpacing: '0.05em'
+            }}>
+              SECURE CONNECTION • ENCRYPTED DATA TRANSMISSION
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<WarehouseDeliveryApp />, document.getElementById('root'));
+  </script>
+</body>
+</html>
